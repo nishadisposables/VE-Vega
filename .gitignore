@@ -1,0 +1,13 @@
+# Secrets & credentials
+.env
+client_secret.json
+token.json
+
+# Temp & generated files
+temp/
+output/
+.venv/
+
+# Python
+__pycache__
+*.pyc

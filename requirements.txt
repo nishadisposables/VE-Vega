@@ -1,0 +1,14 @@
+python-dotenv==1.0.1
+requests==2.32.3
+edge-tts==6.1.13
+faster-whisper==1.0.3
+Pillow==10.4.0
+matplotlib==3.9.2
+numpy==1.26.4
+google-auth==2.33.0
+google-auth-oauthlib==1.2.1
+google-auth-httplib2==0.2.0
+google-api-python-client==2.144.0
+streamlit==1.39.0
+plotly==5.23.0
+pandas==2.2.2

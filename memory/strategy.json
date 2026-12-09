@@ -6,5 +6,7 @@
   "content_pillars": [],
   "top_hook_styles": [],
   "visual_themes": [],
-  "avoid_patterns": []
+  "avoid_patterns": [],
+  "orientation": "vertical",
+  "subtitle_mode": "hinglish"
 }

@@ -142,7 +142,8 @@ def main():
     from memory import db as vega_db  # noqa: E402
     conn = vega_db.get_conn()
     cur = conn.cursor()
-    cur.execute("SELECT id FROM videos WHERE file_path=?", (str(path),))
+    file_path = str(args.file)
+    cur.execute("SELECT id, pillar, topic, video_mode, language_mode FROM videos WHERE file_path=?", (file_path,))
     row = cur.fetchone()
     if row:
         cur.execute(
@@ -150,9 +151,12 @@ def main():
             (yt_id, ig_id, fb_id, row["id"]),
         )
     else:
+        # fill required NOT NULL columns (pillar, topic)
         cur.execute(
-            "INSERT INTO videos (file_path, yt_id, ig_id, fb_id, status) VALUES (?,?,?,?,?)",
-            (str(path), yt_id, ig_id, fb_id, "published"),
+            "INSERT INTO videos (file_path, pillar, topic_source, topic, video_mode, language_mode, status) "
+            "VALUES (?,?,?,?,?,?,?)",
+            (file_path, "general", "manual_queue", Path(file_path).name,
+             "faceless", "hinglish", "published"),
         )
     conn.commit()
     conn.close()

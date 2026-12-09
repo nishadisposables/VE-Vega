@@ -73,7 +73,7 @@ def init_db() -> Path:
             shares           INTEGER DEFAULT 0,
             saves            INTEGER DEFAULT 0,
             score            REAL    DEFAULT 0,
-            PRIMARY KEY (video_id, platform)
+            PRIMARY KEY (video_id, platform, hours_since_post)
         )
         """
     )

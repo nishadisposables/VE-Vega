@@ -94,13 +94,63 @@ with tab1:
     with col2:
         st.subheader("Video Mode")
         mode = st.radio("Mode", ["faceless", "face"], horizontal=True)
+        orientation = st.radio("Orientation", ["vertical", "horizontal"], horizontal=True, index=0)
+        subtitle_mode = st.radio("Subtitle Mode", ["hinglish", "english", "none"], horizontal=True, index=0)
         remaining = max(0, 3 - VIDEOS_TODAY)
         st.write(f"Videos today: {VIDEOS_TODAY} / 3")
         if VIDEOS_TODAY >= 3:
             st.warning("Daily limit reached (3/3). Publish or wait for the next day.")
-        if st.button("🚀 Generate Single Video", disabled=(VIDEOS_TODAY >= 3)):
-            # call 01_script_gen.py then 02_voice_and_subs.py etc.
-            st.success("Pipeline started (mock).")
+        if st.button("🚀 Generate Single Video", disabled=(VIDEOS_TODAY >= 10)):
+            # Get next topic from queue
+            topics = load_topics()
+            if not topics:
+                st.error("No topics in queue. Add a topic first.")
+                st.stop()
+            next_topic = topics[0]
+            with st.spinner("Running pipeline: 01→02→02b→03..."):
+                proc = subprocess.Popen(
+                    [".venv\\Scripts\\python.exe", "src/01_script_gen.py", "--orientation", orientation, "--subtitle-mode", subtitle_mode, "--topic", next_topic],
+                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=str(ROOT)
+                )
+                out_lines = []
+                for line in proc.stdout:
+                    out_lines.append(line)
+                proc.wait()
+                if proc.returncode != 0:
+                    st.code("".join(out_lines))
+                    st.error("01_script_gen.py failed")
+                    st.stop()
+
+            with st.spinner("Running 02_voice_and_subs.py..."):
+                proc = subprocess.Popen(
+                    [".venv\\Scripts\\python.exe", "src/02_voice_and_subs.py"],
+                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=str(ROOT)
+                )
+                out_lines = []
+                for line in proc.stdout:
+                    out_lines.append(line)
+                proc.wait()
+                if proc.returncode != 0:
+                    st.code("".join(out_lines))
+                    st.error("02_voice_and_subs.py failed")
+                    st.stop()
+
+            with st.spinner("Running 03_render_video.py..."):
+                proc = subprocess.Popen(
+                    [".venv\\Scripts\\python.exe", "src/03_render_video.py"],
+                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=str(ROOT)
+                )
+                out_lines = []
+                for line in proc.stdout:
+                    out_lines.append(line)
+                proc.wait()
+                if proc.returncode != 0:
+                    st.code("".join(out_lines))
+                    st.error("03_render_video.py failed")
+                    st.stop()
+
+            st.success("Pipeline complete! Check output/ for the final video.")
+            st.rerun()
         st.divider()
         st.subheader("Preview Output MP4s")
         mp4s = list(OUTPUT.glob("*.mp4"))
